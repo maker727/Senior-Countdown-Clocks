@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Senior LEAP Testing Countdown</title>
+
+<style>
+:root {
+  --royal: #4169E1;
+  --gold: #DAA520;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  background: transparent;
+}
+
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 18px;
+}
+
+.card {
+  background: var(--royal);
+  border-radius: 18px;
+  padding: 22px;
+  color: white;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  transition: box-shadow 0.4s ease;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  margin-bottom: 6px;
+}
+
+.sub {
+  font-size: 14px;
+  margin-bottom: 20px;
+  color: rgba(255,255,255,0.9);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.tile {
+  background: white;
+  border-radius: 14px;
+  padding: 16px 10px;
+  color: var(--royal);
+  border: 2px solid transparent;
+  transition: all 0.4s ease;
+}
+
+.num {
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.lbl {
+  margin-top: 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: .6px;
+  color: var(--gold);
+}
+
+.done {
+  display: none;
+  margin-top: 18px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--gold);
+  color: #111;
+  font-weight: 700;
+}
+
+/* Subtle pulse */
+@keyframes goldPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(218,165,32, 0.6); }
+  70%  { box-shadow: 0 0 0 10px rgba(218,165,32, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(218,165,32, 0); }
+}
+
+.pulse-soft {
+  animation: goldPulse 2.5s infinite;
+}
+
+.pulse-strong {
+  animation: goldPulse 1.2s infinite;
+  border-color: var(--gold);
+}
+
+@media (max-width: 520px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="card" id="card">
+    <div class="title">Senior LEAP Testing</div>
+    <div class="sub">Begins April 15, 2026 at 8:45 AM (Central Time)</div>
+
+    <div class="grid">
+      <div class="tile" id="tile-days">
+        <div class="num" id="days">00</div>
+        <div class="lbl">Days</div>
+      </div>
+      <div class="tile">
+        <div class="num" id="hours">00</div>
+        <div class="lbl">Hours</div>
+      </div>
+      <div class="tile">
+        <div class="num" id="minutes">00</div>
+        <div class="lbl">Minutes</div>
+      </div>
+      <div class="tile">
+        <div class="num" id="seconds">00</div>
+        <div class="lbl">Seconds</div>
+      </div>
+    </div>
+
+    <div class="done" id="doneMessage">
+      Testing has begun. Lock in.
+    </div>
+  </div>
+</div>
+
+<script>
+const targetDate = new Date("2026-04-15T08:45:00-05:00");
+
+const els = {
+  days: document.getElementById("days"),
+  hours: document.getElementById("hours"),
+  minutes: document.getElementById("minutes"),
+  seconds: document.getElementById("seconds"),
+  done: document.getElementById("doneMessage"),
+  tileDays: document.getElementById("tile-days")
+};
+
+function pad(n) {
+  return String(n).padStart(2, "0");
+}
+
+function updateCountdown() {
+  const now = new Date();
+  const diff = targetDate - now;
+
+  if (diff <= 0) {
+    els.days.textContent = "00";
+    els.hours.textContent = "00";
+    els.minutes.textContent = "00";
+    els.seconds.textContent = "00";
+    els.done.style.display = "block";
+    return;
+  }
+
+  const totalSeconds = Math.floor(diff / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  els.days.textContent = pad(days);
+  els.hours.textContent = pad(hours);
+  els.minutes.textContent = pad(minutes);
+  els.seconds.textContent = pad(seconds);
+
+  // Remove pulse classes
+  els.tileDays.classList.remove("pulse-soft", "pulse-strong");
+
+  if (days <= 1) {
+    els.tileDays.classList.add("pulse-strong");
+  } else if (days <= 7) {
+    els.tileDays.classList.add("pulse-soft");
+  }
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
+</script>
+</body>
+</html>
